@@ -22,24 +22,34 @@ func main() {
 	router := fluxer.NewRouter()
 
 	fluxer.On(router, func(m *fluxer.MessageCreate) {
-		parts := strings.Fields(m.Content)
-
-		if len(parts) == 0 || !strings.HasPrefix(parts[0], global.CommandPrefix) {
+		if m.Author.Bot {
 			return
 		}
 
-		name := strings.TrimPrefix(parts[0], global.CommandPrefix)
+		if !strings.HasPrefix(m.Content, global.CommandPrefix) {
+			return
+		}
+
+		trimmed := strings.TrimSpace(strings.TrimPrefix(m.Content, global.CommandPrefix))
+		parts := strings.Fields(trimmed)
+		if len(parts) == 0 {
+			return
+		}
+
+		name := parts[0]
 		args := parts[1:]
 
 		if handler, ok := handlers.CommandRegistry[name]; ok {
 			go handler(ctx, client, m, args)
 		} else {
-			_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{
-				Content: "Unknown command: " + name,
-			})
-			if err != nil {
-				log.Println("Command error:", err)
-			}
+			go func() {
+				_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{
+					Content: "Unknown command: " + name,
+				})
+				if err != nil {
+					log.Println("Command error:", err)
+				}
+			}()
 		}
 	})
 

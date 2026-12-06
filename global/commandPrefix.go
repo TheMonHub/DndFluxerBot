@@ -1,3 +1,3 @@
 package global
 
-var CommandPrefix = "D!"
+var CommandPrefix = "!dnd "
