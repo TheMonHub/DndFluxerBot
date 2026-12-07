@@ -57,7 +57,7 @@ func parseDice(s string) (count, sides int, mode KeepDrop, mod int, ok bool) {
 	}
 
 	count, err := strconv.Atoi(before)
-	if err != nil || count <= 0 {
+	if err != nil || count < 1 || count > 100 {
 		return 0, 0, KeepAll, 0, false
 	}
 
@@ -71,7 +71,7 @@ func parseDice(s string) (count, sides int, mode KeepDrop, mod int, ok bool) {
 	}
 
 	sides, err = strconv.Atoi(after)
-	if err != nil || sides <= 0 {
+	if err != nil || sides < 2 || sides > 100 {
 		return 0, 0, KeepAll, 0, false
 	}
 
@@ -95,7 +95,7 @@ func Roll(
 		"`" + global.CommandPrefix + "roll [hidden] <notation>`\n" +
 		"## Parameters\n" +
 		"- `hidden` - Hide the result and send it through direct message.\n" +
-		"- `notation` - Dice notations (e.g., `1d20`, `2d6+3`, `1d8-4`).\n" +
+		"- `notation` - Dice notations (e.g., `1d20`, `2d6+3`, `1d8-4`).\n\n" +
 		"| Notation   | Supported        |\n" +
 		"| ---------- | ---------------- |\n" +
 		"| Count      | 1-100            |\n" +
@@ -235,7 +235,7 @@ func Roll(
 		})
 		if err != nil {
 			_, _ = client.Reply(ctx, &m.Message, fluxer.MessageSend{
-				Content: "Cannot send direct message",
+				Content: "> [!CAUTION]\n> Cannot send direct message: " + err.Error(),
 			})
 		}
 		return
@@ -248,6 +248,8 @@ func Roll(
 		}),
 	})
 	if err != nil {
-		log.Println("Command error:", err)
+		_, _ = client.Reply(ctx, &m.Message, fluxer.MessageSend{
+			Content: "> [!CAUTION]\n> Command error: " + err.Error(),
+		})
 	}
 }

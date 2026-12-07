@@ -1,6 +1,10 @@
 package markdown
 
-import "strings"
+import (
+	"strings"
+
+	"src.elv.sh/pkg/md"
+)
 
 type Table struct {
 	Headers []string
@@ -26,5 +30,5 @@ func CreateMarkdownTable(t Table) string {
 		sb.WriteString("| " + strings.Join(escapedRow, " | ") + " |\n")
 	}
 
-	return sb.String()
+	return md.RenderString(sb.String(), &md.FmtCodec{})
 }
