@@ -44,7 +44,7 @@ func main() {
 		} else {
 			go func() {
 				_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{
-					Content: "Unknown command: " + name,
+					Content: "> [!CAUTION]\n> Unknown command: " + name,
 				})
 				if err != nil {
 					log.Println("Command error:", err)

@@ -187,7 +187,10 @@ func Roll(
 
 			termTotal := sign * total
 			results[i] = termTotal
-			details[i] = strconv.Itoa(termTotal) + " (" + strings.Join(rollParts, ", ") + ")"
+			details[i] = strconv.Itoa(termTotal)
+			if len(rollParts) > 1 {
+				details[i] = details[i] + " (" + strings.Join(rollParts, ", ") + ")"
+			}
 			continue
 		}
 
@@ -236,6 +239,10 @@ func Roll(
 		if err != nil {
 			_, _ = client.Reply(ctx, &m.Message, fluxer.MessageSend{
 				Content: "> [!CAUTION]\n> Cannot send direct message: " + err.Error(),
+			})
+		} else {
+			_, _ = client.Reply(ctx, &m.Message, fluxer.MessageSend{
+				Content: "Sent the result into your direct message.",
 			})
 		}
 		return
