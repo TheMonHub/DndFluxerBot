@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"DndFluxerBot/global"
 	"DndFluxerBot/handlers"
 	"DndFluxerBot/markdown"
 	"cmp"
@@ -48,7 +49,7 @@ func Help(
 			desc = cmd.HelpMessage
 		}
 
-		rows = append(rows, []string{"!" + name, desc})
+		rows = append(rows, []string{global.CommandPrefix + name, desc})
 	}
 
 	_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{
