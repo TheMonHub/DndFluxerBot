@@ -1,9 +1,11 @@
 package markdown
 
 import (
+	"bytes"
 	"strings"
 
-	"src.elv.sh/pkg/md"
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/extension"
 )
 
 type Table struct {
@@ -30,5 +32,17 @@ func CreateMarkdownTable(t Table) string {
 		sb.WriteString("| " + strings.Join(escapedRow, " | ") + " |\n")
 	}
 
-	return md.RenderString(sb.String(), &md.FmtCodec{})
+	md := goldmark.New(
+		goldmark.WithExtensions(
+			extension.GFM,
+		),
+	)
+
+	var buf bytes.Buffer
+
+	if err := md.Convert([]byte(sb.String()), &buf); err != nil {
+		return ""
+	}
+
+	return buf.String()
 }

@@ -43,13 +43,7 @@ func Help(
 	rows := make([][]string, 0, len(names))
 	for _, name := range names {
 		cmd := handlers.CommandRegistry[name]
-
-		desc := "No description provided"
-		if cmd.HelpMessage != "" {
-			desc = cmd.HelpMessage
-		}
-
-		rows = append(rows, []string{global.CommandPrefix + name, desc})
+		rows = append(rows, []string{global.CommandPrefix + name, cmd.HelpMessage})
 	}
 
 	_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{

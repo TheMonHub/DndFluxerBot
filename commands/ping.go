@@ -39,7 +39,7 @@ func Ping(
 	}
 
 	_, err = client.Reply(ctx, &m.Message, fluxer.MessageSend{
-		Content: "## 🏓 pong!\n" + markdown.CreateMarkdownTable(markdown.Table{
+		Content: "## Pong!\n" + markdown.CreateMarkdownTable(markdown.Table{
 			Headers: []string{"Endpoint", "Ping"},
 			Rows: [][]string{
 				{"API", strconv.FormatInt(apiLatency.Milliseconds(), 10) + "ms"},
