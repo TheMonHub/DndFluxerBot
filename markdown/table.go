@@ -1,9 +1,7 @@
 package markdown
 
 import (
-	"fmt"
 	"strings"
-	"unicode/utf8"
 )
 
 type Table struct {
@@ -12,59 +10,22 @@ type Table struct {
 }
 
 func CreateMarkdownTable(t Table) string {
-	if len(t.Headers) == 0 {
-		return ""
-	}
-
-	escapedHeaders := make([]string, len(t.Headers))
-	colWidths := make([]int, len(t.Headers))
-	for i, h := range t.Headers {
-		escapedHeaders[i] = strings.ReplaceAll(h, "|", "\\|")
-		w := utf8.RuneCountInString(escapedHeaders[i])
-		if w < 3 {
-			w = 3
-		}
-		colWidths[i] = w
-	}
-
-	escapedRows := make([][]string, len(t.Rows))
-	for rIdx, row := range t.Rows {
-		escapedRow := make([]string, len(t.Headers))
-		for cIdx := range t.Headers {
-			var cell string
-			if cIdx < len(row) {
-				cell = strings.ReplaceAll(row[cIdx], "|", "\\|")
-			}
-			escapedRow[cIdx] = cell
-			if w := utf8.RuneCountInString(cell); w > colWidths[cIdx] {
-				colWidths[cIdx] = w
-			}
-		}
-		escapedRows[rIdx] = escapedRow
-	}
-
 	var sb strings.Builder
 
-	sb.WriteString("|")
-	for i, h := range escapedHeaders {
-		pad := colWidths[i] - utf8.RuneCountInString(h)
-		sb.WriteString(fmt.Sprintf(" %s%s |", h, strings.Repeat(" ", pad)))
-	}
-	sb.WriteString("\n")
+	sb.WriteString("| " + strings.Join(t.Headers, " | ") + " |\n")
 
-	sb.WriteString("|")
-	for _, w := range colWidths {
-		sb.WriteString(" " + strings.Repeat("-", w) + " |")
+	separators := make([]string, len(t.Headers))
+	for i := range separators {
+		separators[i] = "---"
 	}
-	sb.WriteString("\n")
+	sb.WriteString("| " + strings.Join(separators, " | ") + " |\n")
 
-	for _, row := range escapedRows {
-		sb.WriteString("|")
+	for _, row := range t.Rows {
+		escapedRow := make([]string, len(row))
 		for i, cell := range row {
-			pad := colWidths[i] - utf8.RuneCountInString(cell)
-			sb.WriteString(fmt.Sprintf(" %s%s |", cell, strings.Repeat(" ", pad)))
+			escapedRow[i] = strings.ReplaceAll(cell, "|", "\\|")
 		}
-		sb.WriteString("\n")
+		sb.WriteString("| " + strings.Join(escapedRow, " | ") + " |\n")
 	}
 
 	return sb.String()
