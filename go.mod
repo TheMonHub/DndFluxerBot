@@ -6,6 +6,7 @@ require (
 	entgo.io/ent v0.14.7-0.20261201082223-45e5ec3dbb3c
 	github.com/invaliduser231/fluxer-go v0.2.0
 	github.com/joho/godotenv v1.5.1
+	github.com/mattn/go-sqlite3 v1.14.28
 	src.elv.sh v0.21.0
 )
 

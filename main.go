@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent/dialect"
 	"github.com/invaliduser231/fluxer-go"
 	"github.com/joho/godotenv"
+	_ "github.com/mattn/go-sqlite3"
 )
 
 func main() {
