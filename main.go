@@ -1,15 +1,18 @@
 package main
 
 import (
+	"DndFluxerBot/ent"
 	"DndFluxerBot/global"
 	"context"
 	"log"
 	"os"
+	"sort"
 	"strings"
 
 	_ "DndFluxerBot/commands"
 	"DndFluxerBot/handlers"
 
+	"entgo.io/ent/dialect"
 	"github.com/invaliduser231/fluxer-go"
 	"github.com/joho/godotenv"
 )
@@ -18,6 +21,9 @@ func main() {
 	ctx := context.Background()
 
 	_ = godotenv.Load()
+	if os.Getenv("FLUXER_BOT_TOKEN") == "" {
+		log.Fatal("FLUXER_BOT_TOKEN is not set")
+	}
 	client := fluxer.NewClient(os.Getenv("FLUXER_BOT_TOKEN"))
 	router := fluxer.NewRouter()
 
@@ -26,25 +32,55 @@ func main() {
 			return
 		}
 
-		if !strings.HasPrefix(m.Content, global.CommandPrefix) {
+		bot := global.Session.User()
+
+		isCommand := strings.HasPrefix(m.Content, global.CommandPrefix)
+		isReplyToMe := m.ReferencedMessage != nil && m.ReferencedMessage.Author.ID == bot.ID
+
+		if !isCommand && !isReplyToMe {
 			return
 		}
 
 		trimmed := strings.TrimSpace(strings.TrimPrefix(m.Content, global.CommandPrefix))
-		parts := strings.Fields(trimmed)
-		if len(parts) == 0 {
+		if trimmed == "" {
 			return
 		}
 
-		name := parts[0]
-		args := parts[1:]
+		normalized := strings.Join(strings.Fields(trimmed), " ")
+		lowerNormalized := strings.ToLower(normalized)
 
-		if handler, ok := handlers.CommandRegistry[name]; ok {
-			go handler(ctx, client, m, args)
-		} else {
+		keys := make([]string, 0, len(handlers.CommandRegistry))
+		for k := range handlers.CommandRegistry {
+			keys = append(keys, k)
+		}
+		sort.Slice(keys, func(i, j int) bool {
+			return len(keys[i]) > len(keys[j])
+		})
+
+		var matchedName string
+		var matchedHandler handlers.CommandHandler
+
+		for _, cmd := range keys {
+			cmdLower := strings.ToLower(cmd)
+			if lowerNormalized == cmdLower || strings.HasPrefix(lowerNormalized, cmdLower+" ") {
+				matchedName = cmd
+				matchedHandler = handlers.CommandRegistry[cmd].Handler
+				break
+			}
+		}
+
+		if matchedHandler != nil {
+			rawArgs := strings.TrimSpace(normalized[len(matchedName):])
+			var args []string
+			if rawArgs != "" {
+				args = strings.Fields(rawArgs)
+			}
+			go matchedHandler(ctx, client, m, args)
+		} else if isCommand && !isReplyToMe {
+			unknown := strings.Fields(trimmed)[0]
 			go func() {
 				_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{
-					Content: "> [!CAUTION]\n> Unknown command: " + name,
+					Content: "> [!CAUTION]\n> Unknown command: " + unknown,
 				})
 				if err != nil {
 					log.Println("Command error:", err)
@@ -52,6 +88,23 @@ func main() {
 			}()
 		}
 	})
+
+	sqlClient, err := ent.Open(dialect.SQLite, "file:bot.db?_fk=1&_journal_mode=WAL&_busy_timeout=5000")
+	if err != nil {
+		log.Fatalf("Failed to open connection to sqlite: %v", err)
+	}
+	defer func(sqlClient *ent.Client) {
+		err := sqlClient.Close()
+		if err != nil {
+			print("Failed to close DB connection")
+		}
+	}(sqlClient)
+
+	if err := sqlClient.Schema.Create(ctx); err != nil {
+		log.Fatalf("failed creating schema resources: %v", err)
+	}
+
+	global.Database = sqlClient
 
 	global.Session = &fluxer.Session{Token: client.Token, Handler: router.Handle}
 	log.Fatal(global.Session.Run(ctx))

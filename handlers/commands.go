@@ -13,8 +13,27 @@ type CommandHandler func(
 	args []string,
 )
 
-var CommandRegistry = map[string]CommandHandler{}
+type Command struct {
+	Handler     CommandHandler
+	HelpMessage string
+	Hidden      bool
+	Order       int
+}
 
-func RegisterCommand(name string, handler CommandHandler) {
-	CommandRegistry[name] = handler
+var CommandRegistry = map[string]Command{}
+
+func RegisterCommand(name string, handler CommandHandler, helpMessage string, order int) {
+	CommandRegistry[name] = Command{
+		Handler:     handler,
+		HelpMessage: helpMessage,
+		Hidden:      false,
+		Order:       order,
+	}
+}
+
+func RegisterHiddenCommand(name string, handler CommandHandler) {
+	CommandRegistry[name] = Command{
+		Handler: handler,
+		Hidden:  true,
+	}
 }

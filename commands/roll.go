@@ -7,6 +7,7 @@ import (
 	"DndFluxerBot/markdown"
 	"context"
 	"log"
+	"math"
 	"math/rand/v2"
 	"slices"
 	"strconv"
@@ -16,16 +17,15 @@ import (
 )
 
 func init() {
-	handlers.RegisterCommand("roll", Roll)
+	handlers.RegisterCommand("roll", Roll, "Roll a dice using provided notation", 2)
 
-	handlers.RegisterCommand("d4", rollDie(4))
-	handlers.RegisterCommand("d6", rollDie(6))
-	handlers.RegisterCommand("d8", rollDie(8))
-	handlers.RegisterCommand("d10", rollDie(10))
-	handlers.RegisterCommand("d12", rollDie(12))
-	handlers.RegisterCommand("d20", rollDie(20))
-	handlers.RegisterCommand("d100", rollDie(100))
-	handlers.RegisterCommand("d%", rollDie(100))
+	handlers.RegisterCommand("d4", rollDie(4), "Roll a 1d4", math.MaxInt-6)
+	handlers.RegisterCommand("d6", rollDie(6), "Roll a 1d6", math.MaxInt-5)
+	handlers.RegisterCommand("d8", rollDie(8), "Roll a 1d8", math.MaxInt-4)
+	handlers.RegisterCommand("d10", rollDie(10), "Roll a 1d10", math.MaxInt-3)
+	handlers.RegisterCommand("d12", rollDie(12), "Roll a 1d12", math.MaxInt-2)
+	handlers.RegisterCommand("d20", rollDie(20), "Roll a 1d20", math.MaxInt-1)
+	handlers.RegisterCommand("d100", rollDie(100), "Roll a 1d100", math.MaxInt)
 }
 
 func rollDie(sides int) func(context.Context, *fluxer.Client, *fluxer.MessageCreate, []string) {

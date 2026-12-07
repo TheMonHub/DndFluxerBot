@@ -14,7 +14,7 @@ import (
 )
 
 func init() {
-	handlers.RegisterCommand("ping", Ping)
+	handlers.RegisterCommand("ping", Ping, "Ping the bot", 1)
 }
 
 func Ping(
