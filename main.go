@@ -5,9 +5,7 @@ import (
 	"DndFluxerBot/global"
 	"context"
 	"log"
-	"maps"
 	"os"
-	"slices"
 	"sort"
 	"strings"
 
@@ -84,7 +82,6 @@ func main() {
 		} else if isCommand && !isReplyToMe {
 			unknown := strings.Fields(trimmed)[0]
 			go func() {
-				keys := slices.Collect(maps.Keys(handlers.CommandRegistry))
 				match, err := edlib.FuzzySearchThreshold(unknown, keys, 0.6, edlib.DamerauLevenshtein)
 				if err != nil {
 					log.Println("Edilib error:", err)
