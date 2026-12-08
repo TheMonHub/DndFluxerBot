@@ -20,28 +20,31 @@ func init() {
 	usage := "## Usage\n" +
 		"```" + global.CommandPrefix + "roll [hidden] <notation>```\n" +
 		"## Parameters\n" +
-		"- `hidden` - Hide the result and send it through direct message.\n" +
+		"- `hidden` - Hide the result and send it through direct message. This can appear either in the front or the last of the command.\n" +
 		"- `notation` - Dice notations (e.g., `1d20`, `2d6+3`, `1d8-4`).\n\n" +
-		"| Notation   | Supported        |\n" +
-		"| ---------- | ---------------- |\n" +
-		"| Count      | 1-100            |\n" +
-		"| Sides      | 2-100            |\n" +
-		"| Modes      | 'kh', 'kl', 'dl' |\n" +
-		"| Arithmetic | '+', '-'         |"
+		markdown.CreateMarkdownTable(markdown.Table{
+			Headers: []string{"Notation", "Supported"},
+			Rows: [][]string{
+				{"Count", "1-100"},
+				{"Sides", "2-100"},
+				{"Modes", "'kh', 'kl', 'dl'"},
+				{"Arithmetic", "'+', '-'"},
+			},
+		})
 
 	handlers.RegisterCommand("roll", Roll, "Roll a dice using provided notation", 0, []string{"dice", "die", "d", "r"}, usage)
 
-	handlers.RegisterCommand("d4", rollDie(4), "Roll a 1d4", math.MaxInt-6, []string{}, "")
-	handlers.RegisterCommand("d6", rollDie(6), "Roll a 1d6", math.MaxInt-5, []string{}, "")
-	handlers.RegisterCommand("d8", rollDie(8), "Roll a 1d8", math.MaxInt-4, []string{}, "")
-	handlers.RegisterCommand("d10", rollDie(10), "Roll a 1d10", math.MaxInt-3, []string{}, "")
-	handlers.RegisterCommand("d12", rollDie(12), "Roll a 1d12", math.MaxInt-2, []string{}, "")
-	handlers.RegisterCommand("d20", rollDie(20), "Roll a 1d20", math.MaxInt-1, []string{}, "")
-	handlers.RegisterCommand("d100", rollDie(100), "Roll a 1d100", math.MaxInt, []string{}, "")
+	handlers.RegisterCommand("d4", rollDie(4), "Roll a d4", math.MaxInt-6, []string{"1d4", "4"}, "")
+	handlers.RegisterCommand("d6", rollDie(6), "Roll a d6", math.MaxInt-5, []string{"1d6", "6"}, "")
+	handlers.RegisterCommand("d8", rollDie(8), "Roll a d8", math.MaxInt-4, []string{"1d8", "8"}, "")
+	handlers.RegisterCommand("d10", rollDie(10), "Roll a d10", math.MaxInt-3, []string{"1d10", "10"}, "")
+	handlers.RegisterCommand("d12", rollDie(12), "Roll a d12", math.MaxInt-2, []string{"1d12", "12"}, "")
+	handlers.RegisterCommand("d20", rollDie(20), "Roll a d20", math.MaxInt-1, []string{"1d20", "20"}, "")
+	handlers.RegisterCommand("d100", rollDie(100), "Roll a d100", math.MaxInt, []string{"1d100", "100"}, "")
 }
 
-func rollDie(sides int) func(context.Context, *fluxer.Client, *fluxer.MessageCreate, []string) {
-	return func(ctx context.Context, client *fluxer.Client, m *fluxer.MessageCreate, args []string) {
+func rollDie(sides int) func(context.Context, *fluxer.Client, *fluxer.MessageCreate, []string, handlers.ShowUsageFunc, string) {
+	return func(ctx context.Context, client *fluxer.Client, m *fluxer.MessageCreate, args []string, showUsage handlers.ShowUsageFunc, usageString string) {
 		result := rand.IntN(sides) + 1
 		_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{
 			Content: strconv.Itoa(result),
@@ -102,22 +105,30 @@ func Roll(
 	client *fluxer.Client,
 	m *fluxer.MessageCreate,
 	args []string,
+	showUsage handlers.ShowUsageFunc,
+	usageString string,
 ) {
-	usage := handlers.GetCommandUsage("roll")
-	if len(args) == 0 || len(args) > 2 {
-		_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{Content: usage})
-		if err != nil {
-			log.Println("Command error:", err)
-		}
+	argsLen := len(args)
+	if argsLen == 0 {
+		showUsage(ctx, client, m)
 		return
 	}
 
 	isHidden := false
 
-	if len(args) > 1 {
+	if argsLen > 0 {
 		isHidden = strings.EqualFold(args[0], "hidden")
+		if isHidden && argsLen == 1 {
+			return
+		}
 		if isHidden {
 			args = args[1:]
+		}
+		if !isHidden {
+			isHidden = strings.EqualFold(args[argsLen-1], "hidden")
+		}
+		if isHidden {
+			args = args[:argsLen-1]
 		}
 	}
 
@@ -145,10 +156,7 @@ func Roll(
 		if err != nil {
 			count, side, mode, mod, ok := parseDice(term)
 			if !ok {
-				_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{Content: usage})
-				if err != nil {
-					log.Println("Command error:", err)
-				}
+				showUsage(ctx, client, m)
 				return
 			}
 

@@ -15,8 +15,7 @@ import (
 )
 
 func init() {
-	usage := ""
-	handlers.RegisterCommand("ping", Ping, "Ping the bot", -math.MaxInt+1, []string{"p"}, usage)
+	handlers.RegisterCommand("ping", Ping, "Ping the bot", -math.MaxInt+1, []string{"p"}, "")
 }
 
 func Ping(
@@ -24,6 +23,8 @@ func Ping(
 	client *fluxer.Client,
 	m *fluxer.MessageCreate,
 	args []string,
+	showUsage handlers.ShowUsageFunc,
+	usageString string,
 ) {
 	start := time.Now()
 	_, err := client.CurrentUser(ctx)

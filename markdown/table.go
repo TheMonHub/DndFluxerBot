@@ -10,10 +10,10 @@ type Table struct {
 }
 
 // Space saving++
+
 func CreateMarkdownTable(t Table) string {
 	var sb strings.Builder
 
-	sb.WriteString("|")
 	sb.WriteString(strings.Join(t.Headers, "|"))
 	sb.WriteString("\n")
 
@@ -22,12 +22,10 @@ func CreateMarkdownTable(t Table) string {
 		separators[i] = "-"
 	}
 
-	sb.WriteString("|")
 	sb.WriteString(strings.Join(separators, "|"))
 	sb.WriteString("\n")
 
 	for _, row := range t.Rows {
-		sb.WriteString("|")
 		sb.WriteString(strings.Join(row, "|"))
 		sb.WriteString("\n")
 	}

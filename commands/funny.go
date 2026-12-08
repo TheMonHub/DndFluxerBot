@@ -46,6 +46,8 @@ func FuckU(
 	client *fluxer.Client,
 	m *fluxer.MessageCreate,
 	args []string,
+	showUsage handlers.ShowUsageFunc,
+	usageString string,
 ) {
 	reply := fuckUResponses[rand.IntN(len(fuckUResponses))]
 
@@ -88,6 +90,8 @@ func Meow(
 	client *fluxer.Client,
 	m *fluxer.MessageCreate,
 	args []string,
+	showUsage handlers.ShowUsageFunc,
+	usageString string,
 ) {
 	msg := meows[rand.IntN(len(meows))]
 

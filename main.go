@@ -1,6 +1,7 @@
 package main
 
 import (
+	"DndFluxerBot/commands"
 	"DndFluxerBot/ent"
 	"DndFluxerBot/global"
 	"context"
@@ -37,15 +38,27 @@ func main() {
 		bot := global.Session.User()
 
 		isCommand := strings.HasPrefix(m.Content, global.CompareCommandPrefix)
-		isReplyToMe := m.ReferencedMessage != nil && m.ReferencedMessage.Author.ID == bot.ID
+		isReplyToMe := m.ReferencedMessage != nil &&
+			m.ReferencedMessage.Author.ID == bot.ID
 
 		if !isCommand && !isReplyToMe {
 			return
 		}
 
-		trimmed := strings.TrimSpace(strings.TrimPrefix(m.Content, global.CommandPrefix))
-		if trimmed == global.CompareCommandPrefix {
-			go handlers.CommandRegistry["help"].Handler(ctx, client, m, []string{})
+		trimmed := strings.TrimSpace(
+			strings.TrimPrefix(m.Content, global.CompareCommandPrefix),
+		)
+
+		if trimmed == "" && isCommand {
+			help := handlers.CommandRegistry["help"]
+			go help.Handler(
+				ctx,
+				client,
+				m,
+				[]string{},
+				help.Usage,
+				help.UsageString,
+			)
 			return
 		}
 
@@ -53,21 +66,34 @@ func main() {
 		lowerNormalized := strings.ToLower(normalized)
 
 		keys := make([]string, 0, len(handlers.CommandRegistry))
-		for k := range handlers.CommandRegistry {
-			keys = append(keys, k)
+
+		for name, cmd := range handlers.CommandRegistry {
+			if cmd.CommandType != handlers.Hidden {
+				keys = append(keys, name)
+			}
 		}
+
 		sort.Slice(keys, func(i, j int) bool {
 			return len(keys[i]) > len(keys[j])
 		})
 
 		var matchedName string
 		var matchedHandler handlers.CommandHandler
+		var matchedUsage handlers.ShowUsageFunc
+		var matchedUsageString string
 
 		for _, cmd := range keys {
 			cmdLower := strings.ToLower(cmd)
-			if lowerNormalized == cmdLower || strings.HasPrefix(lowerNormalized, cmdLower+" ") {
+
+			if lowerNormalized == cmdLower ||
+				strings.HasPrefix(lowerNormalized, cmdLower+" ") {
+
+				entry := handlers.CommandRegistry[cmd]
+
 				matchedName = cmd
-				matchedHandler = handlers.CommandRegistry[cmd].Handler
+				matchedHandler = entry.Handler
+				matchedUsage = entry.Usage
+				matchedUsageString = entry.UsageString
 				break
 			}
 		}
@@ -78,19 +104,48 @@ func main() {
 			if rawArgs != "" {
 				args = strings.Fields(rawArgs)
 			}
-			go matchedHandler(ctx, client, m, args)
-		} else if isCommand && !isReplyToMe {
-			unknown := strings.Fields(trimmed)[0]
+
+			go matchedHandler(
+				ctx,
+				client,
+				m,
+				args,
+				matchedUsage,
+				matchedUsageString,
+			)
+
+			return
+		}
+
+		if isCommand && !isReplyToMe {
+			fields := strings.Fields(trimmed)
+			if len(fields) == 0 {
+				return
+			}
+
+			unknown := global.CommandPrefix + fields[0]
+
 			go func() {
-				match, err := edlib.FuzzySearchThreshold(unknown, keys, 0.6, edlib.DamerauLevenshtein)
+				keysWithPrefix := make([]string, 0, len(keys))
+				for _, key := range keys {
+					keysWithPrefix = append(keysWithPrefix, global.CommandPrefix+key)
+				}
+
+				match, err := edlib.FuzzySearchThreshold(
+					unknown,
+					keysWithPrefix,
+					0.6,
+					edlib.DamerauLevenshtein,
+				)
 				if err != nil {
-					log.Println("Edilib error:", err)
+					log.Println("Edlib error:", err)
 					return
 				}
 
-				content := "> [!CAUTION]\n> Unknown command: " + unknown
+				content := "> [!CAUTION]\n> Unknown command: `" + unknown + "`"
+
 				if match != "" {
-					content = content + "\n> Did you mean '" + match + "'?"
+					content += "\n> Did you mean `" + match + "`?"
 				}
 
 				_, err = client.Reply(ctx, &m.Message, fluxer.MessageSend{
@@ -119,6 +174,8 @@ func main() {
 	}
 
 	global.Database = sqlClient
+
+	commands.InitializeHelp()
 
 	global.Session = &fluxer.Session{Token: client.Token, Handler: router.Handle}
 	log.Fatal(global.Session.Run(ctx))

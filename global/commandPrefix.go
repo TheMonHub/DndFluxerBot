@@ -1,4 +1,7 @@
 package global
 
-var CommandPrefix = "!dnd "
-var CompareCommandPrefix = "!dnd"
+import "strings"
+
+const CommandPrefix = "!dnd "
+
+var CompareCommandPrefix = strings.TrimSpace(CommandPrefix)
