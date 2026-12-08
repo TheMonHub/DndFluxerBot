@@ -5,6 +5,7 @@ import (
 	"DndFluxerBot/markdown"
 	"context"
 	"log"
+	"math"
 	"strconv"
 	"time"
 
@@ -14,7 +15,8 @@ import (
 )
 
 func init() {
-	handlers.RegisterCommand("ping", Ping, "Ping the bot", 1)
+	usage := ""
+	handlers.RegisterCommand("ping", Ping, "Ping the bot", -math.MaxInt+1, []string{"p"}, usage)
 }
 
 func Ping(
@@ -39,7 +41,7 @@ func Ping(
 	}
 
 	_, err = client.Reply(ctx, &m.Message, fluxer.MessageSend{
-		Content: "## Pong!\n" + markdown.CreateMarkdownTable(markdown.Table{
+		Content: "## 🏓 Pong!\n" + markdown.CreateMarkdownTable(markdown.Table{
 			Headers: []string{"Endpoint", "Ping"},
 			Rows: [][]string{
 				{"API", strconv.FormatInt(apiLatency.Milliseconds(), 10) + "ms"},

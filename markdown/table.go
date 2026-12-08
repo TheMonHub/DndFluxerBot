@@ -9,23 +9,27 @@ type Table struct {
 	Rows    [][]string
 }
 
+// Space saving++
 func CreateMarkdownTable(t Table) string {
 	var sb strings.Builder
 
-	sb.WriteString("| " + strings.Join(t.Headers, " | ") + " |\n")
+	sb.WriteString("|")
+	sb.WriteString(strings.Join(t.Headers, "|"))
+	sb.WriteString("\n")
 
 	separators := make([]string, len(t.Headers))
 	for i := range separators {
-		separators[i] = "---"
+		separators[i] = "-"
 	}
-	sb.WriteString("| " + strings.Join(separators, " | ") + " |\n")
+
+	sb.WriteString("|")
+	sb.WriteString(strings.Join(separators, "|"))
+	sb.WriteString("\n")
 
 	for _, row := range t.Rows {
-		escapedRow := make([]string, len(row))
-		for i, cell := range row {
-			escapedRow[i] = strings.ReplaceAll(cell, "|", "\\|")
-		}
-		sb.WriteString("| " + strings.Join(escapedRow, " | ") + " |\n")
+		sb.WriteString("|")
+		sb.WriteString(strings.Join(row, "|"))
+		sb.WriteString("\n")
 	}
 
 	return sb.String()

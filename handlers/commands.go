@@ -18,22 +18,31 @@ type Command struct {
 	HelpMessage string
 	Hidden      bool
 	Order       int
+	Aliases     []string
+	Usage       string
 }
 
 var CommandRegistry = map[string]Command{}
 
-func RegisterCommand(name string, handler CommandHandler, helpMessage string, order int) {
+func RegisterCommand(name string, handler CommandHandler, desc string, order int, aliases []string, usage string) {
 	CommandRegistry[name] = Command{
 		Handler:     handler,
-		HelpMessage: helpMessage,
+		HelpMessage: desc,
 		Hidden:      false,
 		Order:       order,
+		Aliases:     aliases,
+		Usage:       usage,
 	}
 }
 
-func RegisterHiddenCommand(name string, handler CommandHandler) {
+func RegisterHiddenCommand(name string, handler CommandHandler, aliases []string) {
 	CommandRegistry[name] = Command{
 		Handler: handler,
 		Hidden:  true,
+		Aliases: aliases,
 	}
+}
+
+func GetCommandUsage(name string) string {
+	return CommandRegistry[name].Usage
 }

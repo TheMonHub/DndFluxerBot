@@ -5,7 +5,9 @@ import (
 	"DndFluxerBot/global"
 	"context"
 	"log"
+	"maps"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 
@@ -13,6 +15,7 @@ import (
 	"DndFluxerBot/handlers"
 
 	"entgo.io/ent/dialect"
+	"github.com/hbollon/go-edlib"
 	"github.com/invaliduser231/fluxer-go"
 	"github.com/joho/godotenv"
 	_ "github.com/mattn/go-sqlite3"
@@ -35,7 +38,7 @@ func main() {
 
 		bot := global.Session.User()
 
-		isCommand := strings.HasPrefix(m.Content, global.CommandPrefix)
+		isCommand := strings.HasPrefix(m.Content, global.CompareCommandPrefix)
 		isReplyToMe := m.ReferencedMessage != nil && m.ReferencedMessage.Author.ID == bot.ID
 
 		if !isCommand && !isReplyToMe {
@@ -43,7 +46,8 @@ func main() {
 		}
 
 		trimmed := strings.TrimSpace(strings.TrimPrefix(m.Content, global.CommandPrefix))
-		if trimmed == "" {
+		if trimmed == global.CompareCommandPrefix {
+			go handlers.CommandRegistry["help"].Handler(ctx, client, m, []string{})
 			return
 		}
 
@@ -80,8 +84,20 @@ func main() {
 		} else if isCommand && !isReplyToMe {
 			unknown := strings.Fields(trimmed)[0]
 			go func() {
-				_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{
-					Content: "> [!CAUTION]\n> Unknown command: " + unknown,
+				keys := slices.Collect(maps.Keys(handlers.CommandRegistry))
+				match, err := edlib.FuzzySearchThreshold(unknown, keys, 0.6, edlib.DamerauLevenshtein)
+				if err != nil {
+					log.Println("Edilib error:", err)
+					return
+				}
+
+				content := "> [!CAUTION]\n> Unknown command: " + unknown
+				if match != "" {
+					content = content + "\n> Did you mean '" + match + "'?"
+				}
+
+				_, err = client.Reply(ctx, &m.Message, fluxer.MessageSend{
+					Content: content,
 				})
 				if err != nil {
 					log.Println("Command error:", err)

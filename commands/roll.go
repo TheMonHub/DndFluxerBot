@@ -17,15 +17,27 @@ import (
 )
 
 func init() {
-	handlers.RegisterCommand("roll", Roll, "Roll a dice using provided notation", 2)
+	usage := "## Usage\n" +
+		"```" + global.CommandPrefix + "roll [hidden] <notation>```\n" +
+		"## Parameters\n" +
+		"- `hidden` - Hide the result and send it through direct message.\n" +
+		"- `notation` - Dice notations (e.g., `1d20`, `2d6+3`, `1d8-4`).\n\n" +
+		"| Notation   | Supported        |\n" +
+		"| ---------- | ---------------- |\n" +
+		"| Count      | 1-100            |\n" +
+		"| Sides      | 2-100            |\n" +
+		"| Modes      | 'kh', 'kl', 'dl' |\n" +
+		"| Arithmetic | '+', '-'         |"
 
-	handlers.RegisterCommand("d4", rollDie(4), "Roll a 1d4", math.MaxInt-6)
-	handlers.RegisterCommand("d6", rollDie(6), "Roll a 1d6", math.MaxInt-5)
-	handlers.RegisterCommand("d8", rollDie(8), "Roll a 1d8", math.MaxInt-4)
-	handlers.RegisterCommand("d10", rollDie(10), "Roll a 1d10", math.MaxInt-3)
-	handlers.RegisterCommand("d12", rollDie(12), "Roll a 1d12", math.MaxInt-2)
-	handlers.RegisterCommand("d20", rollDie(20), "Roll a 1d20", math.MaxInt-1)
-	handlers.RegisterCommand("d100", rollDie(100), "Roll a 1d100", math.MaxInt)
+	handlers.RegisterCommand("roll", Roll, "Roll a dice using provided notation", 0, []string{"dice", "die", "d", "r"}, usage)
+
+	handlers.RegisterCommand("d4", rollDie(4), "Roll a 1d4", math.MaxInt-6, []string{}, "")
+	handlers.RegisterCommand("d6", rollDie(6), "Roll a 1d6", math.MaxInt-5, []string{}, "")
+	handlers.RegisterCommand("d8", rollDie(8), "Roll a 1d8", math.MaxInt-4, []string{}, "")
+	handlers.RegisterCommand("d10", rollDie(10), "Roll a 1d10", math.MaxInt-3, []string{}, "")
+	handlers.RegisterCommand("d12", rollDie(12), "Roll a 1d12", math.MaxInt-2, []string{}, "")
+	handlers.RegisterCommand("d20", rollDie(20), "Roll a 1d20", math.MaxInt-1, []string{}, "")
+	handlers.RegisterCommand("d100", rollDie(100), "Roll a 1d100", math.MaxInt, []string{}, "")
 }
 
 func rollDie(sides int) func(context.Context, *fluxer.Client, *fluxer.MessageCreate, []string) {
@@ -91,18 +103,7 @@ func Roll(
 	m *fluxer.MessageCreate,
 	args []string,
 ) {
-	usage := "## Usage\n" +
-		"`" + global.CommandPrefix + "roll [hidden] <notation>`\n" +
-		"## Parameters\n" +
-		"- `hidden` - Hide the result and send it through direct message.\n" +
-		"- `notation` - Dice notations (e.g., `1d20`, `2d6+3`, `1d8-4`).\n\n" +
-		"| Notation   | Supported        |\n" +
-		"| ---------- | ---------------- |\n" +
-		"| Count      | 1-100            |\n" +
-		"| Sides      | 2-100            |\n" +
-		"| Modes      | 'kh', 'kl', 'dl' |\n" +
-		"| Arithmetic | '+', '-'         |"
-
+	usage := handlers.GetCommandUsage("roll")
 	if len(args) == 0 || len(args) > 2 {
 		_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{Content: usage})
 		if err != nil {

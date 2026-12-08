@@ -7,6 +7,7 @@ import (
 	"cmp"
 	"context"
 	"log"
+	"math"
 	"slices"
 	"strings"
 
@@ -14,7 +15,8 @@ import (
 )
 
 func init() {
-	handlers.RegisterCommand("help", Help, "Shows all available commands", 0)
+	usage := ""
+	handlers.RegisterCommand("help", Help, "Shows all available commands", -math.MaxInt, []string{"h"}, usage)
 }
 
 func Help(

@@ -11,35 +11,26 @@ import (
 
 // What am I doing bruh
 func init() {
-	handlers.RegisterHiddenCommand("fucku", FuckU)
-	handlers.RegisterHiddenCommand("fuck u", FuckU)
-	handlers.RegisterHiddenCommand("fuck you", FuckU)
-	handlers.RegisterHiddenCommand("fuckyou", FuckU)
+	handlers.RegisterHiddenCommand("fucku", FuckU, []string{"fuck u", "fuck you", "fuckyou"})
 
-	handlers.RegisterHiddenCommand("meow", Meow)
-	handlers.RegisterHiddenCommand("mew", Meow)
-	handlers.RegisterHiddenCommand("moew", Meow)
-	handlers.RegisterHiddenCommand("mawo", Meow)
-	handlers.RegisterHiddenCommand("nya", Meow)
-	handlers.RegisterHiddenCommand("nyaa", Meow)
-	handlers.RegisterHiddenCommand("mraow", Meow)
-	handlers.RegisterHiddenCommand("mreow", Meow)
-	handlers.RegisterHiddenCommand("mroew", Meow)
-	handlers.RegisterHiddenCommand("mraw", Meow)
-	handlers.RegisterHiddenCommand("maow", Meow)
-	handlers.RegisterHiddenCommand("mrow", Meow)
-	handlers.RegisterHiddenCommand("mrrp", Meow)
-	handlers.RegisterHiddenCommand("cat", Meow)
-	handlers.RegisterHiddenCommand("car", Meow)
-	handlers.RegisterHiddenCommand("kitty", Meow)
-	handlers.RegisterHiddenCommand("gato", Meow)
-
-	handlers.RegisterHiddenCommand("gladly", Gladly)
-	handlers.RegisterHiddenCommand("thankyou", Gladly)
-	handlers.RegisterHiddenCommand("thanku", Gladly)
-	handlers.RegisterHiddenCommand("thank u", Gladly)
-	handlers.RegisterHiddenCommand("thank you", Gladly)
-	handlers.RegisterHiddenCommand("thanks", Gladly)
+	handlers.RegisterHiddenCommand("meow", Meow, []string{
+		"mew",
+		"moew",
+		"mawo",
+		"nya",
+		"nyaa",
+		"mraow",
+		"mreow",
+		"mroew",
+		"mraw",
+		"maow",
+		"mrow",
+		"mrrp",
+		"cat",
+		"car",
+		"kitty",
+		"gato",
+	})
 }
 
 var fuckUResponses = []string{
@@ -102,20 +93,6 @@ func Meow(
 
 	_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{
 		Content: msg + "\n",
-	})
-	if err != nil {
-		log.Println("Command error:", err)
-	}
-}
-
-func Gladly(
-	ctx context.Context,
-	client *fluxer.Client,
-	m *fluxer.MessageCreate,
-	args []string,
-) {
-	_, err := client.Reply(ctx, &m.Message, fluxer.MessageSend{
-		Content: "You're welcome." + "\n",
 	})
 	if err != nil {
 		log.Println("Command error:", err)
