@@ -37,7 +37,7 @@ func main() {
 
 		bot := global.Session.User()
 
-		isCommand := strings.HasPrefix(m.Content, global.CompareCommandPrefix)
+		isCommand := strings.HasPrefix(m.Content, global.CommandPrefix)
 		isReplyToMe := m.ReferencedMessage != nil &&
 			m.ReferencedMessage.Author.ID == bot.ID
 
@@ -46,7 +46,7 @@ func main() {
 		}
 
 		trimmed := strings.TrimSpace(
-			strings.TrimPrefix(m.Content, global.CompareCommandPrefix),
+			strings.TrimPrefix(m.Content, global.CommandPrefix),
 		)
 
 		if trimmed == "" && isCommand {

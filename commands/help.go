@@ -19,20 +19,8 @@ func init() {
 		"```" + global.CommandPrefix + "help [<command>]```\n" +
 		"## Parameters\n" +
 		"- `command` - Command to show its usage page.\n" +
-		"## How to Read Usage\n" +
-		"Every command's usage page starts with a usage pattern showing how to type it.\n\n" +
-		"### Syntax Symbols\n" +
-		"- `<placeholder>` - **Required value.** Replace this with your own input (do not type the literal word).\n" +
-		"- `[keyword]` - **Optional keyword.** Type this exact word if you want to use it, or leave it out.\n" +
-		"- `[<placeholder>]` - **Optional value.** You can leave this out, or replace it with your own input.\n\n" +
-		"*Do not include the `< >` or `[ ]` brackets when running a command.*\n" +
-		"*Most of the time, order of the parameter cannot be swapped around unless stated otherwise.*\n\n" +
-		"### Example\n" +
-		"Given the usage: `" + global.CommandPrefix + "roll [hidden] <notation>`\n" +
-		"- `" + global.CommandPrefix + "roll 1d20`\n" +
-		"- `" + global.CommandPrefix + "roll hidden 2d6+3`\n\n" +
 		"> [!TIP]\n" +
-		"> If you reply to the bot you can run a command directly without having to type in the command prefix (" + global.CompareCommandPrefix + ")"
+		"> If you reply to the bot you can run a command directly without having to type in the command prefix (`" + global.CommandPrefix + "`)"
 
 	handlers.RegisterCommand("help", Help, "Shows all available commands", -math.MaxInt, []string{"h"}, usage)
 }
@@ -74,7 +62,7 @@ func InitializeHelp() {
 		}
 
 		rows = append(rows, []string{
-			global.CommandPrefix + name,
+			"`" + name + "`",
 			sendAliases,
 			cmd.HelpMessage,
 		})
